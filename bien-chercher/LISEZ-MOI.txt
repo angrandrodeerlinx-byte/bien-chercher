@@ -1,0 +1,4 @@
+Bien chercher (page unique)
+
+Lancer le site : décompressez l'archive, puis ouvrez index.html dans un navigateur.
+La recherche et la vérification orthographique demandent une connexion internet.

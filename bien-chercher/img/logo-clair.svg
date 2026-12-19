@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 96">
+  <rect width="96" height="96" rx="22" fill="#0F6B5C"/>
+  <path d="M58 58 L77 77" stroke="#F2B84B" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="42" cy="42" r="24" fill="#FFFFFF" stroke="#F2B84B" stroke-width="6"/>
+  <path d="M36 33v14M48 33v14" stroke="#1B2A41" stroke-width="6" stroke-linecap="round"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#FFFFFF">
+    <text x="114" y="40" font-size="34" textLength="76" lengthAdjust="spacingAndGlyphs">Bien</text>
+    <text x="114" y="80" font-size="44" textLength="214" lengthAdjust="spacingAndGlyphs">Chercher</text>
+  </g>
+  <rect x="202" y="26" width="126" height="8" rx="4" fill="#F2B84B"/>
+</svg>

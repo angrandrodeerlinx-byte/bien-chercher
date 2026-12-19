@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bien chercher : apprendre à chercher avec un moteur</title>
+  <meta name="description" content="Formuler une requête, choisir un moteur et évaluer les sources. Pour étudiants et débutants.">
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="evitement" href="#recherche">Aller à la recherche</a>
+  <header class="entete">
+    <div class="wrap barre">
+      <a class="mini-logo" href="#recherche" aria-label="Bien chercher, haut de page"><img src="img/icone.svg" alt="" width="36" height="36"><span>Bien chercher</span></a>
+      <nav class="menu" aria-label="Navigation principale"><ul><li><a href="#recherche">Rechercher</a></li><li><a href="#methodes">Méthodes</a></li><li><a href="#cas">Cas pratiques</a></li><li><a href="#a-propos">À propos</a></li><li><a href="#contact">Contactez-nous</a></li></ul></nav>
+      <div class="compte">
+        <div id="compte-visiteur"><button type="button" class="bouton bouton-verre" data-fenetre="dlg-compte">Créer un compte</button></div>
+        <div id="compte-absent" hidden><button type="button" class="bouton bouton-verre" data-fenetre="dlg-connexion">Se connecter</button></div>
+        <div id="compte-membre" hidden><span id="avatar" class="avatar" aria-hidden="true"></span><span id="bonjour"></span> <button type="button" class="lien-bouton" id="deconnexion">Se déconnecter</button></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="recherche" class="hero wrap" aria-labelledby="titre-hero">
+      <img class="grand-logo" src="img/logo-clair.svg" alt="Bien chercher" width="336" height="96">
+      <h1 id="titre-hero">Trouver par soi-même, ça s'apprend</h1>
+      <p class="chapo">Passez d'une question vague à une requête précise, puis jugez ce que vous trouvez.</p>
+
+      <form id="form-recherche" class="verre barre-recherche" novalidate>
+        <div class="saisie">
+          <label for="besoin" class="sr-only">Que cherchez-vous ?</label>
+          <input type="search" id="besoin" name="q" maxlength="500" autocomplete="off" placeholder="accès à l'eau potable au Cap-Haïtien">
+          <button type="submit" class="bouton bouton-clair">Rechercher</button>
+        </div>
+        <input type="hidden" id="moteur" name="m" value="google">
+        <p class="legende" id="legende-moteurs">Choisissez où chercher</p>
+        <div class="tuiles" role="group" aria-labelledby="legende-moteurs">
+          <button type="button" class="tuile" data-moteur="google" aria-pressed="false"><span class="pastille" aria-hidden="true">G</span><span>Google</span></button>
+          <button type="button" class="tuile" data-moteur="bing" aria-pressed="false"><span class="pastille" aria-hidden="true">B</span><span>Bing</span></button>
+          <button type="button" class="tuile" data-moteur="duckduckgo" aria-pressed="false"><span class="pastille" aria-hidden="true">D</span><span>DuckDuckGo</span></button>
+          <button type="button" class="tuile" data-moteur="scholar" aria-pressed="false"><span class="pastille" aria-hidden="true">Sc</span><span>Google Scholar</span></button>
+          <button type="button" class="tuile" data-moteur="hal" aria-pressed="false"><span class="pastille" aria-hidden="true">H</span><span>HAL</span></button>
+          <button type="button" class="tuile" data-moteur="wikipedia" aria-pressed="false"><span class="pastille" aria-hidden="true">W</span><span>Wikipédia</span></button>
+        </div>
+        <label class="case"><input type="checkbox" id="verifier" checked> Vérifier l'orthographe</label>
+        <p class="indication">Si la case est cochée, votre texte est envoyé au service <a href="https://languagetool.org">LanguageTool</a>. N'y mettez pas d'informations personnelles.</p>
+      </form>
+      <noscript><p class="detecte">Cet outil a besoin de JavaScript.</p></noscript>
+      <p id="etat" class="etat" role="status"></p>
+      <div id="autres" class="verre bloc-autres" hidden>
+        <p><strong>Résultats peu utiles ?</strong> Retirez un mot, essayez un synonyme, ou lancez la même requête ailleurs :</p>
+        <ul id="autres-liens" class="puces"></ul>
+      </div>
+
+      <section id="aide" class="verre aide" aria-labelledby="titre-aide" hidden>
+        <h2 id="titre-aide" tabindex="-1">À vérifier avant de chercher</h2>
+        <ul id="detections" class="detecte"></ul>
+        <fieldset id="questions" hidden>
+          <legend>Trois questions pour préciser</legend>
+          <div class="champ"><label for="sujet">Quel est le sujet ?</label><input id="sujet" placeholder="énergie solaire"></div>
+          <div class="champ"><label for="but">Dans quel but ?</label>
+            <select id="but">
+              <option value="">Pas de préférence</option>
+              <option value="définition">Comprendre la notion</option>
+              <option value="statistiques">Trouver des chiffres</option>
+              <option value="étude">Trouver des études</option>
+              <option value="filetype:pdf">Trouver des documents PDF</option>
+            </select></div>
+          <div class="champ"><label for="cadre">Quelle période ou quel lieu ?</label><input id="cadre" placeholder="Haïti 2020"></div>
+          <button type="button" id="composer" class="bouton bouton-secondaire">Proposer une requête</button>
+        </fieldset>
+        <div class="champ">
+          <label for="proposition">Requête proposée (modifiable)</label>
+          <textarea id="proposition" rows="3"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="accepter" class="bouton bouton-clair">Chercher avec cette requête</button>
+          <button type="button" id="ignorer" class="bouton bouton-secondaire">Ignorer et chercher mon texte</button>
+        </div>
+      </section>
+
+      <p class="raccourcis-titre">Exemples à essayer</p>
+      <ul class="puces">
+        <li><button type="button" data-q="&quot;changement climatique&quot; Haïti" data-m="google">Une expression exacte</button></li>
+        <li><button type="button" data-q="paludisme OR malaria Haïti" data-m="google">Deux synonymes</button></li>
+        <li><button type="button" data-q="méthodologie de la recherche filetype:pdf" data-m="google">Des documents PDF</button></li>
+        <li><button type="button" data-q="sécurité alimentaire Haïti" data-m="hal">Des travaux sur HAL</button></li>
+      </ul>
+    </section>
+
+    <section id="methodes" class="wrap section" aria-labelledby="t-methodes">
+      <h2 id="t-methodes">Méthodes de recherche</h2>
+      <p class="chapo">Chaque fiche donne un usage, un exemple et sa limite.</p>
+      <nav class="verre sommaire" aria-label="Sommaire des méthodes"><ul><li><a href="#exploratoire">Explorer un sujet inconnu</a></li><li><a href="#documentaire">Rassembler des documents</a></li><li><a href="#mots-cles">Choisir ses mots-clés</a></li><li><a href="#guillemets">Guillemets : une expression exacte</a></li><li><a href="#ou">OR : l'un ou l'autre</a></li><li><a href="#moins">Le signe - : écarter un sens</a></li><li><a href="#site">site: : un site ou un domaine</a></li><li><a href="#filetype">filetype: : un type de fichier</a></li><li><a href="#sources">Évaluer une source</a></li></ul></nav>
+      <div class="grille">
+      <article class="verre fiche" id="exploratoire">
+        <h3>Explorer un sujet inconnu</h3>
+        <p>La recherche exploratoire sert à découvrir le vocabulaire, les grandes questions et les acteurs d'un sujet. Lisez en largeur et notez les termes qui reviennent.</p>
+        <div class="exemple"><p><code>énergie solaire Haïti</code></p><p>Une requête large, pour repérer les mots à réutiliser ensuite.</p></div>
+        <p><strong>Limite :</strong> les premiers résultats ne représentent pas tout ce qui existe sur le sujet.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="énergie solaire Haïti" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="documentaire">
+        <h3>Rassembler des documents</h3>
+        <p>La recherche documentaire vise des textes que l'on pourra citer : articles, thèses, rapports. Notez pour chacun l'auteur, le titre, la date et l'adresse.</p>
+        <div class="exemple"><p><code>sécurité alimentaire Haïti</code></p><p>Sur HAL, on cherche des travaux scientifiques déposés dans une archive ouverte.</p></div>
+        <p><strong>Limite :</strong> tous les travaux ne sont pas dans HAL, et certaines notices ne donnent pas le texte complet.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="sécurité alimentaire Haïti" data-m="hal">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="mots-cles">
+        <h3>Choisir ses mots-clés</h3>
+        <p>Gardez les noms qui portent le sens et retirez les formules comme « je voudrais savoir ». Préparez des synonymes et la traduction anglaise.</p>
+        <div class="exemple"><p><code>déforestation conséquences agriculture Haïti</code></p><p>Quatre notions au lieu d'une phrase : le phénomène, l'effet, le domaine, le lieu.</p></div>
+        <p><strong>Limite :</strong> un seul vocabulaire peut cacher des documents qui emploient d'autres termes.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="déforestation conséquences agriculture Haïti" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="guillemets">
+        <h3>Guillemets : une expression exacte</h3>
+        <p>Les guillemets droits demandent les mots dans cet ordre.</p>
+        <div class="exemple"><p><code>&quot;changement climatique&quot; Haïti</code></p><p>L'expression « changement climatique » est cherchée telle quelle.</p></div>
+        <p><strong>Limite :</strong> DuckDuckGo peut afficher des résultats proches s'il trouve peu de pages exactes.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="&quot;changement climatique&quot; Haïti" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="ou">
+        <h3>OR : l'un ou l'autre</h3>
+        <p>OR, en majuscules, élargit la recherche à des synonymes.</p>
+        <div class="exemple"><p><code>paludisme OR malaria Haïti</code></p><p>Les pages peuvent employer l'un ou l'autre terme.</p></div>
+        <p><strong>Limite :</strong> la page d'aide de DuckDuckGo ne mentionne pas OR. Préférez Google ou Bing.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="paludisme OR malaria Haïti" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="moins">
+        <h3>Le signe - : écarter un sens</h3>
+        <p>Collez le signe moins au mot à écarter, sans espace après le signe.</p>
+        <div class="exemple"><p><code>jaguar animal -voiture</code></p><p>On écarte les pages liées à la marque automobile.</p></div>
+        <p><strong>Limite :</strong> une page utile qui contient le mot exclu peut disparaître. DuckDuckGo annonce seulement moins de résultats de ce type, pas leur suppression.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="jaguar animal -voiture" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="site">
+        <h3>site: : un site ou un domaine</h3>
+        <p>Aucune espace après les deux-points. La valeur peut être un site précis ou une fin d'adresse.</p>
+        <div class="exemple"><p><code>université recherche site:.ht</code></p><p>Les résultats viennent d'adresses en .ht.</p></div>
+        <p><strong>Limite :</strong> beaucoup d'organismes haïtiens utilisent .org ou .com et seront absents.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="université recherche site:.ht" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="filetype">
+        <h3>filetype: : un type de fichier</h3>
+        <p>Utile pour trouver des rapports ou des supports de cours.</p>
+        <div class="exemple"><p><code>méthodologie de la recherche filetype:pdf</code></p><p>Les résultats sont des fichiers PDF.</p></div>
+        <p><strong>Limite :</strong> un PDF n'est pas plus fiable qu'une page web.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="méthodologie de la recherche filetype:pdf" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche" id="sources">
+        <h3>Avant de citer, évaluer</h3>
+        <div class="tableau"><table>
+          <thead><tr><th scope="col">Question</th><th scope="col">Où regarder</th></tr></thead>
+          <tbody>
+            <tr><td>Qui parle ?</td><td>Signature, page « À propos », institution.</td></tr>
+            <tr><td>Quand ?</td><td>Date de publication et de mise à jour.</td></tr>
+            <tr><td>Sur quoi s'appuie le texte ?</td><td>Références, données, méthode expliquée.</td></tr>
+            <tr><td>Dans quel but ?</td><td>Informer, vendre, convaincre.</td></tr>
+            <tr><td>D'autres le confirment-ils ?</td><td>Au moins une source indépendante.</td></tr>
+          </tbody></table></div>
+        <div class="exemple"><p>Exemple : un message affirme qu'une plante guérit le diabète, sans auteur ni étude citée. Ne le reprenez pas. Cherchez ce qu'en disent des organismes de santé et des publications scientifiques.</p></div>
+        <p><strong>Limite :</strong> une source sérieuse peut aussi se tromper ou dater.</p>
+      </article></div>
+      <h3>Documentation des services</h3>
+      <p>Les moteurs changent leur fonctionnement. En cas de doute, leur documentation fait foi :</p>
+      <ul>
+        <li><a href="https://support.google.com/websearch/answer/2466433">Aide Google : affiner une recherche</a></li>
+        <li><a href="https://support.microsoft.com/en-us/bing/advanced-search-options">Aide Bing : options de recherche avancée</a> (en anglais)</li>
+        <li><a href="https://duckduckgo.com/duckduckgo-help-pages/results/syntax">Aide DuckDuckGo : syntaxe de recherche</a> (en anglais)</li>
+      </ul>
+    </section>
+
+    <section id="cas" class="wrap section" aria-labelledby="t-cas">
+      <h2 id="t-cas">Cas pratiques</h2>
+      <p class="chapo">Quatre situations d'exemple. Les résultats varient selon le moteur, le lieu et la date.</p>
+      <div class="grille">
+      <article class="verre fiche">
+        <h3>Un exposé encore trop large</h3>
+        <p>Une étudiante doit présenter « quelque chose sur internet ».</p>
+        <div class="comparaison">
+          <div><h4>Avant</h4><p><code>internet</code></p></div>
+          <div class="apres"><h4>Après</h4><p><code>accès internet étudiants Haïti statistiques</code></p></div>
+        </div>
+        <p>Le sujet (accès), le public, le lieu et le type d'information sont désormais nommés.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="accès internet étudiants Haïti statistiques" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche">
+        <h3>Une phrase entière dans la barre</h3>
+        <p>Un étudiant prépare un devoir sur le paludisme.</p>
+        <div class="comparaison">
+          <div><h4>Avant</h4><p><code>je voudrais savoir comment on peut éviter d&#x27;attraper le paludisme dans notre pays</code></p></div>
+          <div class="apres"><h4>Après</h4><p><code>prévention paludisme OR malaria Haïti</code></p></div>
+        </div>
+        <p>Les formules de politesse disparaissent. OR ajoute le synonyme et le lieu est nommé.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="prévention paludisme OR malaria Haïti" data-m="google">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche">
+        <h3>Trouver un travail à citer</h3>
+        <p>Il faut une étude sur la gestion des déchets en ville.</p>
+        <div class="comparaison">
+          <div><h4>Avant</h4><p><code>les déchets c&#x27;est un problème</code></p></div>
+          <div class="apres"><h4>Après</h4><p><code>gestion des déchets urbains Haïti</code></p></div>
+        </div>
+        <p>Le jugement devient un thème. Google Scholar oriente la recherche vers les travaux universitaires.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="gestion des déchets urbains Haïti" data-m="scholar">Essayer cette requête</button></p>
+      </article>
+      <article class="verre fiche">
+        <h3>Une syntaxe qui ne passe pas</h3>
+        <p>On veut des documents PDF sur l'eau potable.</p>
+        <div class="comparaison">
+          <div><h4>Avant</h4><p><code>&quot;eau potable filetype: pdf</code></p></div>
+          <div class="apres"><h4>Après</h4><p><code>&quot;eau potable&quot; filetype:pdf</code></p></div>
+        </div>
+        <p>Le guillemet est fermé et l'espace après les deux-points est retirée. L'outil détecte ces deux erreurs ; vérifiez toujours où il propose de fermer le guillemet.</p>
+        <p><button type="button" class="bouton bouton-secondaire" data-q="&quot;eau potable&quot; filetype:pdf" data-m="google">Essayer cette requête</button></p>
+      </article></div>
+    </section>
+
+    <section id="a-propos" class="wrap section" aria-labelledby="t-apropos">
+      <h2 id="t-apropos">À propos</h2>
+      <p class="chapo">Bien chercher s'adresse aux étudiants haïtiens et aux débutants en recherche documentaire, avec un but : les rendre plus autonomes.</p>
+      <div class="grille deux">
+        <article class="verre fiche"><h3>L'outil repère</h3><ul>
+          <li>un guillemet non fermé&nbsp;;</li><li>« or » en minuscules&nbsp;;</li><li>une espace après site: ou filetype:&nbsp;;</li><li>un mot isolé ou plus de 20 mots&nbsp;;</li><li>des fautes signalées par LanguageTool.</li></ul></article>
+        <article class="verre fiche"><h3>Ce qui reste à vous</h3><ul>
+          <li>préciser ce que vous voulez savoir, car l'outil ne devine pas l'intention&nbsp;;</li><li>accepter ou refuser une correction, surtout pour un nom propre ou un mot créole&nbsp;;</li><li>juger la fiabilité des résultats.</li></ul></article>
+      </div>
+    </section>
+
+    <section id="contact" class="wrap section" aria-labelledby="t-contact">
+      <div class="verre fiche contact-bloc">
+        <h2 id="t-contact">Contactez-nous</h2>
+        <p>Une question, une suggestion, un problème avec une requête&nbsp;? Écrivez-nous.</p>
+        <button type="button" class="courriel">Afficher l'adresse e-mail</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="wrap">
+      <ul class="liens-pied">
+        <li><a href="#dlg-politique" data-fenetre="dlg-politique">Politique de confidentialité</a></li>
+        <li><a href="#dlg-conditions" data-fenetre="dlg-conditions">Conditions d'utilisation</a></li>
+        <li><a href="#dlg-mentions" data-fenetre="dlg-mentions">Mentions légales</a></li>
+        <li><a href="#dlg-classements" data-fenetre="dlg-classements">Classements</a></li>
+      </ul>
+      <p>© 2026 Rode-Erlinx Angrand · <button type="button" class="courriel">Afficher l'adresse e-mail</button> · Tous droits réservés</p>
+    </div>
+  </footer>
+
+  <dialog id="dlg-compte" class="fenetre" aria-labelledby="dlg-compte-t">
+    <div class="fenetre-tete"><h2 id="dlg-compte-t">Créer un compte</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
+    <form id="form-compte" class="fenetre-corps" novalidate>
+      <p class="indication">Ce profil reste dans ce navigateur, sur cet appareil : rien n'est envoyé à un serveur et le mot de passe ne fonctionnera pas sur un autre appareil.</p>
+      <div class="champ"><label for="c-nom">Nom ou pseudo</label><input id="c-nom" autocomplete="name" maxlength="60"></div>
+      <div class="champ"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" autocomplete="email" maxlength="120"></div>
+      <div class="champ"><label for="c-mdp">Mot de passe (8 caractères au moins)</label><input id="c-mdp" type="password" autocomplete="new-password" maxlength="128"></div>
+      <div class="champ"><label for="c-mdp2">Confirmer le mot de passe</label><input id="c-mdp2" type="password" autocomplete="new-password" maxlength="128"></div>
+      <div class="champ">
+        <label for="c-photo">Photo de profil (facultative)</label>
+        <div class="photo-ligne"><span id="c-apercu" class="avatar avatar-grand" aria-hidden="true"></span><input id="c-photo" type="file" accept="image/*"></div>
+        <p class="indication">La photo est recadrée, réduite et gardée uniquement dans ce navigateur.</p>
+      </div>
+      <p id="c-erreur" class="detecte" role="alert"></p>
+      <div class="actions"><button type="submit" class="bouton bouton-clair">Créer mon profil</button><button type="button" class="bouton bouton-secondaire" data-fermer>Annuler</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-connexion" class="fenetre" aria-labelledby="dlg-connexion-t">
+    <div class="fenetre-tete"><h2 id="dlg-connexion-t">Se connecter</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
+    <form id="form-connexion" class="fenetre-corps" novalidate>
+      <p class="indication">Entrez le mot de passe choisi à la création du compte sur cet appareil.</p>
+      <div class="champ"><label for="k-mdp">Mot de passe</label><input id="k-mdp" type="password" autocomplete="current-password" maxlength="128"></div>
+      <p id="k-erreur" class="detecte" role="alert"></p>
+      <div class="actions"><button type="submit" class="bouton bouton-clair">Se connecter</button><button type="button" class="bouton bouton-secondaire" data-fermer>Annuler</button></div>
+      <p class="indication">Mot de passe oublié ? <button type="button" class="lien-bouton" id="supprimer-compte">Supprimer ce compte</button>, puis recréez-en un.</p>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-politique" class="fenetre" aria-labelledby="dlg-politique-t">
+    <div class="fenetre-tete"><h2 id="dlg-politique-t">Politique de confidentialité</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
+    <div class="fenetre-corps">
+    <p>Ce site n'a pas de serveur ni de base de données propres, et il ne dépose pas de cookies.</p>
+    <ul>
+      <li><strong>Votre recherche</strong> est transmise au moteur que vous choisissez, qui applique ses propres règles.</li>
+      <li><strong>Votre texte</strong> est envoyé à <a href="https://dev.languagetool.org/public-http-api">l'API publique de LanguageTool</a> si la case « Vérifier l'orthographe » est cochée. Décochez-la pour l'éviter.</li>
+      <li><strong>Votre profil</strong> (nom, e-mail, mot de passe et photo facultative saisis dans « Créer un compte ») est enregistré dans le stockage local de votre navigateur. Il ne quitte pas votre appareil. Le mot de passe n'y est pas conservé en clair, seulement sous forme d'empreinte. « Se déconnecter » ferme la session ; « Supprimer ce compte » (fenêtre « Se connecter ») efface le profil.</li>
+      <li><strong>L'hébergeur</strong> du site peut conserver des journaux de visite : le site est hébergé par GitHub Pages (GitHub, Inc.), qui applique sa propre politique de confidentialité.</li>
+    </ul>
+    <p>Pour toute question : <button type="button" class="courriel">Afficher l'adresse e-mail</button></p></div>
+  </dialog>
+
+  <dialog id="dlg-conditions" class="fenetre" aria-labelledby="dlg-conditions-t">
+    <div class="fenetre-tete"><h2 id="dlg-conditions-t">Conditions d'utilisation</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
+    <div class="fenetre-corps">
+    <ul>
+      <li>Bien chercher est un outil pédagogique gratuit pour apprendre à formuler des recherches.</li>
+      <li>Le site ne produit pas les résultats : ils viennent des moteurs choisis. Il ne garantit ni leur exactitude ni leur disponibilité.</li>
+      <li>Les corrections proposées sont des suggestions. Vous restez responsable de la requête lancée et de l'usage des documents trouvés.</li>
+      <li>Les moteurs et services cités ont leurs propres conditions d'utilisation.</li>
+      <li>Le site est fourni tel quel, sans garantie de fonctionnement continu.</li>
+    </ul>
+    <p>Dernière mise à jour : <time datetime="2026-12-06">6 décembre 2026</time>.</p></div>
+  </dialog>
+
+  <dialog id="dlg-mentions" class="fenetre" aria-labelledby="dlg-mentions-t">
+    <div class="fenetre-tete"><h2 id="dlg-mentions-t">Mentions légales</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
+    <div class="fenetre-corps">
+    <ul>
+      <li><strong>Éditeur et responsable de la publication :</strong> Rode-Erlinx Angrand.</li>
+      <li><strong>Contact :</strong> <button type="button" class="courriel">Afficher l'adresse e-mail</button></li>
+      <li><strong>Hébergeur :</strong> GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (service GitHub Pages : <a href="https://pages.github.com">pages.github.com</a>).</li>
+      <li><strong>Création graphique :</strong> logo, icône et motifs dessinés pour ce site. Les noms de moteurs appartiennent à leurs propriétaires.</li>
+      <li><strong>Propriété :</strong> les textes et l'identité visuelle sont la propriété de l'éditeur. Tous droits réservés : toute reproduction ou réutilisation, totale ou partielle, nécessite l'accord écrit de l'éditeur, hors exceptions prévues par la loi.</li>
+    </ul></div>
+  </dialog>
+
+  <dialog id="dlg-classements" class="fenetre" aria-labelledby="dlg-classements-t">
+    <div class="fenetre-tete"><h2 id="dlg-classements-t">Classements</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
+    <div class="fenetre-corps">
+    <p>Classement éditorial des services proposés, selon leur intérêt pour <strong>apprendre à chercher</strong>. Il ne mesure ni l'audience ni la qualité des résultats, et il peut changer quand les services évoluent.</p>
+    <div class="tableau"><table>
+      <thead><tr><th scope="col">Rang</th><th scope="col">Service</th><th scope="col">Pourquoi ce rang</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Google</td><td>Une aide officielle détaille guillemets, OR, signe moins, site: et filetype: : on peut tout exercer.</td></tr>
+        <tr><td>2</td><td>Bing</td><td>Une page d'aide présente ses options avancées ; utile pour comparer avec Google (aide en anglais).</td></tr>
+        <tr><td>3</td><td>Google Scholar</td><td>Oriente vers les travaux universitaires, à citer ensuite avec auteur, titre et date.</td></tr>
+        <tr><td>4</td><td>HAL</td><td>Archive ouverte de travaux scientifiques ; tout n'y est pas déposé et certaines notices n'ont pas de texte complet.</td></tr>
+        <tr><td>5</td><td>Wikipédia</td><td>Bon point de départ pour découvrir le vocabulaire d'un sujet, à vérifier avec d'autres sources.</td></tr>
+        <tr><td>6</td><td>DuckDuckGo</td><td>Pratique au quotidien, mais sa page d'aide ne mentionne pas OR, ce qui limite certains exercices.</td></tr>
+      </tbody></table></div></div>
+  </dialog>
+
+  <script src="js/contact.js"></script>
+  <script src="js/analyse.js"></script>
+  <script src="js/recherche.js"></script>
+  <script src="js/interface.js"></script>
+</body>
+</html>
